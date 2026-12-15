@@ -1,37 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
-import { stripe } from "@/lib/stripe/client";
+import type Stripe from "stripe";
+import { getStripe } from "@/lib/stripe/client";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { dispatchStripeEvent } from "@/lib/stripe/handlers";
+
+export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
-  const body = await req.text();
   const signature = req.headers.get("stripe-signature");
-
-  if (!signature) {
-    return NextResponse.json({ error: "Missing signature" }, { status: 400 });
+  const signingSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  const tenantId = process.env.STRIPE_TENANT_ID;
+  if (!signature) return NextResponse.json({ error: "Missing Stripe-Signature header" }, { status: 400 });
+  if (!signingSecret || !tenantId) {
+    console.error("Stripe webhook is not configured: STRIPE_WEBHOOK_SECRET and STRIPE_TENANT_ID are required");
+    return NextResponse.json({ error: "Webhook endpoint is not configured" }, { status: 503 });
   }
 
-  let event;
+  const body = await req.text();
+  let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
-  } catch (err) {
-    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+    event = getStripe().webhooks.constructEvent(body, signature, signingSecret);
+  } catch (error) {
+    console.warn("Rejected Stripe webhook with invalid signature", error);
+    return NextResponse.json({ error: "Invalid Stripe signature" }, { status: 400 });
   }
 
-  const supabase = createAdminClient();
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase.rpc("enqueue_stripe_event", {
+      p_tenant_id: tenantId,
+      p_event: event,
+    });
+    if (error) {
+      console.error("Failed to persist Stripe event and enqueue worker job", error);
+      return NextResponse.json({ error: "Unable to enqueue Stripe event" }, { status: 500 });
+    }
 
-  // naive idempotency: rely on unique stripe_event_id on events table
-  const { error } = await supabase.from("events").insert({
-    stripe_event_id: event.id,
-    event_type: event.type,
-    raw_payload: event,
-  });
-
-  if (error && error.code === "23505") {
-    return NextResponse.json({ received: true });
+    return NextResponse.json({ received: true, duplicate: data?.[0]?.inserted === false });
+  } catch (error) {
+    console.error("Stripe webhook ingestion failed", error);
+    return NextResponse.json({ error: "Unable to ingest Stripe event" }, { status: 500 });
   }
-
-  dispatchStripeEvent(event).catch(console.error);
-
-  return NextResponse.json({ received: true });
 }

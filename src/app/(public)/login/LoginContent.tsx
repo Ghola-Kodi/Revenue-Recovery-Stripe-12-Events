@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/client";
 
 export default function LoginContent() {
-  const supabase = createBrowserClient();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,31 +34,44 @@ export default function LoginContent() {
     setError(null);
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
-      return;
+    try {
+      if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+        throw new Error("Supabase authentication is not configured for this deployment.");
+      }
+      const supabase = createBrowserClient();
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      window.location.href = "/dashboard";
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Unable to sign in.");
+    } finally {
+      setLoading(false);
     }
-    window.location.href = "/dashboard";
   };
 
   const handleGoogleLogin = async () => {
     setError(null);
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
+    try {
+      if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+        throw new Error("Supabase authentication is not configured for this deployment.");
+      }
+      const supabase = createBrowserClient();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) setError(error.message);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Unable to start Google sign-in.");
+    } finally {
+      setLoading(false);
     }
   };
 

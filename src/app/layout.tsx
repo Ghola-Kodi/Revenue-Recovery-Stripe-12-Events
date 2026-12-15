@@ -3,8 +3,8 @@ import "./globals.css";
 import { AuthListener } from "./auth-listener";
 
 export const metadata: Metadata = {
-  title: "RevEng – Stripe Revenue Recovery",
-  description: "Stripe webhook audit and recovery dashboard",
+  title: "RevEng | Stripe Revenue Recovery Demo",
+  description: "Explore a seeded, interactive Stripe payment recovery and webhook demo.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

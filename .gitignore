@@ -2,7 +2,12 @@
 node_modules/
 
 # local env (never commit)
-.env.local
+.env
+.env.*
+!.env.example
+
+# TypeScript incremental build cache
+*.tsbuildinfo
 
 # logs
 npm-debug.log*
