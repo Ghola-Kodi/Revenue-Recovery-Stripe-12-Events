@@ -307,8 +307,9 @@ export function EventSampler({ klaviyoConfigured, supabaseConfigured }: EventSam
             )}
           </button>
           <p className="sampler-form-foot">
-            One sample email per request. The Stripe event is simulated; the Klaviyo step is the
-            real integration.
+            {klaviyoConfigured
+              ? "One sample email per request. The Stripe event is simulated; the Klaviyo step is the real integration."
+              : "Preview mode only — no email is sent. The pipeline trace still shows how the real run works."}
           </p>
         </form>
 

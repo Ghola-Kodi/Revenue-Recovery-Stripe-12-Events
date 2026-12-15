@@ -294,7 +294,7 @@ export function DemoDashboard() {
             <div className="chart-container">
               <div className="y-labels"><span>{chartScale}</span><span>{Math.round(chartScale * 2 / 3)}</span><span>{Math.round(chartScale / 3)}</span><span>0</span></div>
               <svg className="activity-chart" viewBox="0 0 440 150" preserveAspectRatio="none" role="img" aria-label="Weekly failed and recovered invoices chart">
-                <defs><linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ed8a7a" /><stop offset="1" stopColor="#ed8a7a" stopOpacity="0" /></linearGradient></defs>
+                <defs><linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff5a1f" /><stop offset="1" stopColor="#ff5a1f" stopOpacity="0" /></linearGradient></defs>
                 {[0, 1, 2, 3].map((line) => <line key={line} x1="0" x2="440" y1={line * 48 + 4} y2={line * 48 + 4} className="chart-grid-line" />)}
                 <path d={chartPath(chartFailed, 440, 140, chartScale)} className="chart-line-failed" />
                 <path d={chartPath(chartRecovered, 440, 140, chartScale)} className="chart-line-recovered" />

@@ -23,7 +23,9 @@ export default function HomePage() {
       <div className="sampler-wrap">
         <section className="sampler-hero">
           <p className="eyebrow">STRIPE → KLAVIYO RECOVERY DEMO</p>
-          <h1>Enter your email. Get the email your Stripe event should trigger.</h1>
+          <h1>
+            Enter your email. Get the email your <em>Stripe event</em> should trigger.
+          </h1>
           <p className="sampler-lede">
             Pick one of 12 Stripe events. We&apos;ll simulate it end-to-end, show every step of the
             pipeline, and send you the matching customer email through Klaviyo.
